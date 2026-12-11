@@ -31,35 +31,7 @@ parameters:
 			path: helfi_navigation.module
 
 		-
-			message: '''
-				#^Call to deprecated function menu_ui_get_menu_link_defaults\(\)\:
-				in drupal\:11\.4\.0 and is removed from drupal\:13\.0\.0\. Use
-				  \\Drupal\\menu_ui\\MenuUiUtility\:\:getMenuLinkDefaults\(\) instead\.$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: helfi_navigation.module
-
-		-
 			message: '#^Function helfi_navigation_entity_base_field_info\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: helfi_navigation.module
-
-		-
-			message: '#^Function helfi_navigation_form_node_form_alter\(\) has parameter \$form with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: helfi_navigation.module
-
-		-
-			message: '#^Function helfi_navigation_form_node_form_alter\(\) has parameter \$form_id with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: helfi_navigation.module
-
-		-
-			message: '#^Function helfi_navigation_form_node_form_submit\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: helfi_navigation.module

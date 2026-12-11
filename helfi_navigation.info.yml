@@ -1,11 +1,12 @@
 name: 'HELfi Navigation'
 description: 'Provides global menus and blocks for Hel.fi instances.'
 type: module
-core_version_requirement: ^10 || ^11
+core_version_requirement: ^11.5
 dependencies:
   - drupal:block
   - helfi_api_base:helfi_api_base
   - drupal:menu_link_content
+  - drupal:menu_ui
   - drupal:language
   - drupal:rest
 'interface translation project': helfi_navigation
