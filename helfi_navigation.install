@@ -24,8 +24,6 @@ function helfi_navigation_install($is_syncing) : void {
   if ($is_syncing) {
     return;
   }
-  \Drupal::service(ModuleWeight::class)->set('helfi_navigation', 1);
-
   /** @var \Drupal\Core\Extension\ThemeHandlerInterface $theme_handler */
   $theme_handler = \Drupal::service('theme_handler');
   /** @var \Drupal\helfi_navigation\ApiManager $apiManager */
@@ -357,4 +355,15 @@ function helfi_navigation_update_9006() : void {
   }
   // Generate global navigation blocks.
   _helfi_navigation_generate_blocks($theme_handler->getDefault());
+}
+
+/**
+ * Reset the module weight and make sure the menu_ui module is installed.
+ *
+ * The node form alter hook is now ordered to run after menu_ui with the
+ * hook order attribute, so the module weight is no longer needed.
+ */
+function helfi_navigation_update_9007() : void {
+  \Drupal::service('module_installer')->install(['menu_ui']);
+  \Drupal::service(ModuleWeight::class)->set('helfi_navigation', 0);
 }

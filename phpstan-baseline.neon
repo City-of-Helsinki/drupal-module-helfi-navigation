@@ -37,24 +37,6 @@ parameters:
 			path: helfi_navigation.module
 
 		-
-			message: '#^Function helfi_navigation_form_node_form_alter\(\) has parameter \$form with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: helfi_navigation.module
-
-		-
-			message: '#^Function helfi_navigation_form_node_form_alter\(\) has parameter \$form_id with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: helfi_navigation.module
-
-		-
-			message: '#^Function helfi_navigation_form_node_form_submit\(\) has parameter \$form with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: helfi_navigation.module
-
-		-
 			message: '#^Function helfi_navigation_page_attachments\(\) has parameter \$attachments with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
