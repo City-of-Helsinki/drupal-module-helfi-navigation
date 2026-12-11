@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use Drupal\block\Entity\Block;
+use Drupal\Core\Extension\ModuleWeight;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\helfi_navigation\ApiManager;
@@ -23,7 +24,7 @@ function helfi_navigation_install($is_syncing) : void {
   if ($is_syncing) {
     return;
   }
-  module_set_weight('helfi_navigation', 1);
+  \Drupal::service(ModuleWeight::class)->set('helfi_navigation', 1);
 
   /** @var \Drupal\Core\Extension\ThemeHandlerInterface $theme_handler */
   $theme_handler = \Drupal::service('theme_handler');
@@ -332,7 +333,7 @@ function helfi_navigation_update_9003() : void {
  * Change module weight to make sure our hooks are run after 'menu_ui' module.
  */
 function helfi_navigation_update_9004() : void {
-  module_set_weight('helfi_navigation', 1);
+  \Drupal::service(ModuleWeight::class)->set('helfi_navigation', 1);
 }
 
 /**
