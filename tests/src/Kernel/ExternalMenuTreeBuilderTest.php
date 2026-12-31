@@ -6,16 +6,20 @@ namespace Drupal\Tests\helfi_navigation\Kernel;
 
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Url;
+use Drupal\helfi_api_base\Link\InternalDomainResolver;
 use Drupal\helfi_navigation\ExternalMenuTreeBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Tests external menu tree builder.
- *
- * @coversDefaultClass \Drupal\helfi_navigation\ExternalMenuTreeBuilder
- * @group helfi_navigation
  */
+#[Group('helfi_navigation')]
+#[RunTestsInSeparateProcesses]
+#[CoversClass(ExternalMenuTreeBuilder::class)]
 class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
   /**
@@ -51,7 +55,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
     $tree = json_decode(json_encode($tree));
 
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
-      $this->container->get('helfi_api_base.internal_domain_resolver'),
+      $this->container->get(InternalDomainResolver::class),
       $requestStack,
     );
     return $externalMenuTreeBuilder->build($tree->sub_tree, $options);
@@ -113,7 +117,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
       ],
     ], JSON_THROW_ON_ERROR));
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
-      $this->container->get('helfi_api_base.internal_domain_resolver'),
+      $this->container->get(InternalDomainResolver::class),
       $requestStack,
     );
     $tree = $externalMenuTreeBuilder->build($items, [
@@ -151,7 +155,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
     ], $urls);
 
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
-      $this->container->get('helfi_api_base.internal_domain_resolver'),
+      $this->container->get(InternalDomainResolver::class),
       $requestStack,
     );
     $tree = $externalMenuTreeBuilder->build($items, [
@@ -181,7 +185,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
     $url = Url::fromRoute('<front>')->toString();
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
-      $this->container->get('helfi_api_base.internal_domain_resolver'),
+      $this->container->get(InternalDomainResolver::class),
       $requestStack,
     );
     $tree = $externalMenuTreeBuilder->build([
