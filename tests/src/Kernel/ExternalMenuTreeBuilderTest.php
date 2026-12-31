@@ -72,13 +72,6 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
   /**
    * Tests external menu tree build.
-   *
-   * @covers ::__construct
-   * @covers ::build
-   * @covers ::transform
-   * @covers ::updateActiveTrail
-   * @covers ::createLink
-   * @covers ::inActiveTrail
    */
   public function testBuild() : void {
     $requestStack = new RequestStack([Request::create('http://localhost/test')]);
@@ -94,9 +87,6 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
   /**
    * Tests that the unsafe URLs and attributes are not rendered.
-   *
-   * @covers ::createLink
-   * @covers ::createUrl
    */
   public function testUnsafeItems() : void {
     $requestStack = new RequestStack([Request::create('http://localhost/test')]);
@@ -134,10 +124,6 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
   /**
    * Tests that local paths are rendered as is, without matching a route.
-   *
-   * @covers ::build
-   * @covers ::createLink
-   * @covers ::createUrl
    */
   public function testLocalPaths() : void {
     $requestStack = new RequestStack([Request::create('http://localhost/fi/active?page=1')]);
@@ -176,9 +162,6 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
   /**
    * Tests that the front page link still uses the front page route.
-   *
-   * @covers ::build
-   * @covers ::createUrl
    */
   public function testFrontPage() : void {
     $requestStack = new RequestStack([Request::create('http://localhost/test')]);

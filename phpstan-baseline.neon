@@ -497,12 +497,6 @@ parameters:
 			path: tests/src/Kernel/AbsoluteUrlMenuTreeBuilderLinkSubscriberTest.php
 
 		-
-			message: '#^Method Drupal\\Tests\\helfi_navigation\\Kernel\\ExternalMenuTreeBuilderTest\:\:getExternalMenuTree\(\) has parameter \$requestStack with generic class Prophecy\\Prophecy\\ObjectProphecy but does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: tests/src/Kernel/ExternalMenuTreeBuilderTest.php
-
-		-
 			message: '#^Method Drupal\\Tests\\helfi_navigation\\Kernel\\ExternalMenuTreeBuilderTest\:\:getExternalMenuTree\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -510,12 +504,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$json of function json_decode expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/src/Kernel/ExternalMenuTreeBuilderTest.php
-
-		-
-			message: '#^Parameter \#2 \$requestStack of class Drupal\\helfi_navigation\\ExternalMenuTreeBuilder constructor expects Symfony\\Component\\HttpFoundation\\RequestStack, object given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/src/Kernel/ExternalMenuTreeBuilderTest.php
