@@ -7,8 +7,6 @@ namespace Drupal\Tests\helfi_navigation\Kernel;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Url;
 use Drupal\helfi_navigation\ExternalMenuTreeBuilder;
-use Prophecy\PhpUnit\ProphecyTrait;
-use Prophecy\Prophecy\ObjectProphecy;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -19,8 +17,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * @group helfi_navigation
  */
 class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
-
-  use ProphecyTrait;
 
   /**
    * {@inheritdoc}
@@ -35,13 +31,13 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
   /**
    * Constructs a new external menu tree.
    *
-   * @param \Prophecy\Prophecy\ObjectProphecy $requestStack
-   *   The request stack mock.
+   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
+   *   The request stack.
    *
    * @return array
    *   The external menu tree.
    */
-  private function getExternalMenuTree(ObjectProphecy $requestStack) : array {
+  private function getExternalMenuTree(RequestStack $requestStack) : array {
     $this->createLinks();
 
     $options = [
@@ -56,7 +52,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
       $this->container->get('helfi_api_base.internal_domain_resolver'),
-      $requestStack->reveal(),
+      $requestStack,
     );
     return $externalMenuTreeBuilder->build($tree->sub_tree, $options);
   }
@@ -67,9 +63,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
   public function testInvalidRequestException() : void {
     $this->expectException(\LogicException::class);
 
-    $requestStack = $this->prophesize(RequestStack::class);
-    $requestStack->getCurrentRequest()->willReturn(NULL);
-    $this->getExternalMenuTree($requestStack);
+    $this->getExternalMenuTree(new RequestStack());
   }
 
   /**
@@ -83,10 +77,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
    * @covers ::inActiveTrail
    */
   public function testBuild() : void {
-    $request = $this->prophesize(Request::class);
-    $request->getUri()->willReturn('http://localhost/test');
-    $requestStack = $this->prophesize(RequestStack::class);
-    $requestStack->getCurrentRequest()->willReturn($request->reveal());
+    $requestStack = new RequestStack([Request::create('http://localhost/test')]);
 
     $externalTree = $this->getExternalMenuTree($requestStack);
     // Make sure parent is marked in active trail as well when the child item
@@ -104,10 +95,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
    * @covers ::createUrl
    */
   public function testUnsafeItems() : void {
-    $request = $this->prophesize(Request::class);
-    $request->getUri()->willReturn('http://localhost/test');
-    $requestStack = $this->prophesize(RequestStack::class);
-    $requestStack->getCurrentRequest()->willReturn($request->reveal());
+    $requestStack = new RequestStack([Request::create('http://localhost/test')]);
 
     $items = json_decode(json_encode([
       [
@@ -126,7 +114,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
     ], JSON_THROW_ON_ERROR));
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
       $this->container->get('helfi_api_base.internal_domain_resolver'),
-      $requestStack->reveal(),
+      $requestStack,
     );
     $tree = $externalMenuTreeBuilder->build($items, [
       'level' => 0,
