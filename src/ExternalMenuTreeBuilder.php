@@ -24,6 +24,11 @@ final class ExternalMenuTreeBuilder implements ExternalMenuTreeBuilderInterface 
   private array $activeTrail = [];
 
   /**
+   * The front page URL in the current language.
+   */
+  private string $frontPageUrl = '';
+
+  /**
    * Constructs a tree instance from supplied JSON.
    *
    * @param \Drupal\helfi_api_base\Link\InternalDomainResolver $domainResolver
@@ -49,6 +54,9 @@ final class ExternalMenuTreeBuilder implements ExternalMenuTreeBuilderInterface 
    *   The resulting menu tree instance.
    */
   public function build(array $items, array $options = []) :? array {
+    // Generate the front page URL only once per tree.
+    $this->frontPageUrl = Url::fromRoute('<front>')->toString();
+
     $tree = $this->transform($items, $options);
     $this->updateActiveTrail($tree);
 
@@ -216,13 +224,8 @@ final class ExternalMenuTreeBuilder implements ExternalMenuTreeBuilderInterface 
       return new Url('<nolink>');
     }
 
-    static $frontPage = NULL;
-    if (!$frontPage) {
-      $frontPage = new Url('<front>');
-    }
-
-    if ($url === $frontPage->toString()) {
-      return $frontPage;
+    if ($url === $this->frontPageUrl) {
+      return Url::fromRoute('<front>');
     }
 
     return UrlHelper::parse($url);

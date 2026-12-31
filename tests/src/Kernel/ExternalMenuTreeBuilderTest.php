@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\helfi_navigation\Kernel;
 
 use Drupal\Core\DependencyInjection\ContainerBuilder;
+use Drupal\Core\Url;
 use Drupal\helfi_navigation\ExternalMenuTreeBuilder;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;
@@ -137,6 +138,33 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
     $this->assertSame('https://www.hel.fi/fi', $tree[0]['url']->toString());
     $this->assertSame(['lang' => 'fi'], $tree[0]['attributes']->toArray());
     $this->assertSame('<nolink>', $tree[0]['below'][0]['url']->getRouteName());
+  }
+
+  /**
+   * Tests that the front page link still uses the front page route.
+   *
+   * @covers ::build
+   * @covers ::createUrl
+   */
+  public function testFrontPage() : void {
+    $requestStack = new RequestStack([Request::create('http://localhost/test')]);
+
+    $url = Url::fromRoute('<front>')->toString();
+    $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
+      $this->container->get('helfi_api_base.internal_domain_resolver'),
+      $requestStack,
+    );
+    $tree = $externalMenuTreeBuilder->build([
+      (object) ['id' => 'front', 'name' => 'Front', 'url' => $url],
+    ], [
+      'level' => 0,
+      'menu_type' => 'main',
+      'expand_all_items' => FALSE,
+      'max_depth' => 10,
+    ]);
+
+    $this->assertSame('<front>', $tree[0]['url']->getRouteName());
+    $this->assertSame($url, $tree[0]['url']->toString());
   }
 
 }
