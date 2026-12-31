@@ -67,7 +67,7 @@ abstract class KernelTestBase extends ApiKernelTestBase {
   /**
    * {@inheritdoc}
    */
-  public function register(ContainerBuilder $container) {
+  public function register(ContainerBuilder $container) : void {
     $container->setParameter('helfi_navigation.request_timeout', 1);
 
     parent::register($container);

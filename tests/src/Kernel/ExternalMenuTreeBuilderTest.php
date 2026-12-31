@@ -38,7 +38,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
    * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
    *   The request stack.
    *
-   * @return array
+   * @return array<int, array<string, mixed>>
    *   The external menu tree.
    */
   private function getExternalMenuTree(RequestStack $requestStack) : array {
@@ -52,7 +52,7 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
     ];
     $tree = $this->getMenuTree('en');
     // Convert to stdClass.
-    $tree = json_decode(json_encode($tree));
+    $tree = json_decode(json_encode($tree, JSON_THROW_ON_ERROR));
 
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
       $this->container->get(InternalDomainResolver::class),
