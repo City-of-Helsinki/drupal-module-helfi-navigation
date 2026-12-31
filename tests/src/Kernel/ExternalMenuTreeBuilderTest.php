@@ -5,21 +5,22 @@ declare(strict_types=1);
 namespace Drupal\Tests\helfi_navigation\Kernel;
 
 use Drupal\Core\DependencyInjection\ContainerBuilder;
+use Drupal\Core\Url;
+use Drupal\helfi_api_base\Link\InternalDomainResolver;
 use Drupal\helfi_navigation\ExternalMenuTreeBuilder;
-use Prophecy\PhpUnit\ProphecyTrait;
-use Prophecy\Prophecy\ObjectProphecy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Tests external menu tree builder.
- *
- * @coversDefaultClass \Drupal\helfi_navigation\ExternalMenuTreeBuilder
- * @group helfi_navigation
  */
+#[Group('helfi_navigation')]
+#[RunTestsInSeparateProcesses]
+#[CoversClass(ExternalMenuTreeBuilder::class)]
 class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
-
-  use ProphecyTrait;
 
   /**
    * {@inheritdoc}
@@ -34,13 +35,13 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
   /**
    * Constructs a new external menu tree.
    *
-   * @param \Prophecy\Prophecy\ObjectProphecy $requestStack
-   *   The request stack mock.
+   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
+   *   The request stack.
    *
-   * @return array
+   * @return array<int, array<string, mixed>>
    *   The external menu tree.
    */
-  private function getExternalMenuTree(ObjectProphecy $requestStack) : array {
+  private function getExternalMenuTree(RequestStack $requestStack) : array {
     $this->createLinks();
 
     $options = [
@@ -51,11 +52,11 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
     ];
     $tree = $this->getMenuTree('en');
     // Convert to stdClass.
-    $tree = json_decode(json_encode($tree));
+    $tree = json_decode(json_encode($tree, JSON_THROW_ON_ERROR));
 
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
-      $this->container->get('helfi_api_base.internal_domain_resolver'),
-      $requestStack->reveal(),
+      $this->container->get(InternalDomainResolver::class),
+      $requestStack,
     );
     return $externalMenuTreeBuilder->build($tree->sub_tree, $options);
   }
@@ -66,26 +67,14 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
   public function testInvalidRequestException() : void {
     $this->expectException(\LogicException::class);
 
-    $requestStack = $this->prophesize(RequestStack::class);
-    $requestStack->getCurrentRequest()->willReturn(NULL);
-    $this->getExternalMenuTree($requestStack);
+    $this->getExternalMenuTree(new RequestStack());
   }
 
   /**
    * Tests external menu tree build.
-   *
-   * @covers ::__construct
-   * @covers ::build
-   * @covers ::transform
-   * @covers ::updateActiveTrail
-   * @covers ::createLink
-   * @covers ::inActiveTrail
    */
   public function testBuild() : void {
-    $request = $this->prophesize(Request::class);
-    $request->getUri()->willReturn('http://localhost/test');
-    $requestStack = $this->prophesize(RequestStack::class);
-    $requestStack->getCurrentRequest()->willReturn($request->reveal());
+    $requestStack = new RequestStack([Request::create('http://localhost/test')]);
 
     $externalTree = $this->getExternalMenuTree($requestStack);
     // Make sure parent is marked in active trail as well when the child item
@@ -98,15 +87,9 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
 
   /**
    * Tests that the unsafe URLs and attributes are not rendered.
-   *
-   * @covers ::createLink
-   * @covers ::createUrl
    */
   public function testUnsafeItems() : void {
-    $request = $this->prophesize(Request::class);
-    $request->getUri()->willReturn('http://localhost/test');
-    $requestStack = $this->prophesize(RequestStack::class);
-    $requestStack->getCurrentRequest()->willReturn($request->reveal());
+    $requestStack = new RequestStack([Request::create('http://localhost/test')]);
 
     $items = json_decode(json_encode([
       [
@@ -124,8 +107,8 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
       ],
     ], JSON_THROW_ON_ERROR));
     $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
-      $this->container->get('helfi_api_base.internal_domain_resolver'),
-      $requestStack->reveal(),
+      $this->container->get(InternalDomainResolver::class),
+      $requestStack,
     );
     $tree = $externalMenuTreeBuilder->build($items, [
       'level' => 0,
@@ -137,6 +120,68 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
     $this->assertSame('https://www.hel.fi/fi', $tree[0]['url']->toString());
     $this->assertSame(['lang' => 'fi'], $tree[0]['attributes']->toArray());
     $this->assertSame('<nolink>', $tree[0]['below'][0]['url']->getRouteName());
+  }
+
+  /**
+   * Tests that local paths are rendered as is, without matching a route.
+   */
+  public function testLocalPaths() : void {
+    $requestStack = new RequestStack([Request::create('http://localhost/fi/active?page=1')]);
+
+    $urls = [
+      // An existing route.
+      '/user/login',
+      '/fi/active',
+      'https://www.hel.fi/fi/external',
+    ];
+    $items = array_map(fn (string $url) => (object) [
+      'id' => $url,
+      'name' => $url,
+      'url' => $url,
+    ], $urls);
+
+    $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
+      $this->container->get(InternalDomainResolver::class),
+      $requestStack,
+    );
+    $tree = $externalMenuTreeBuilder->build($items, [
+      'level' => 0,
+      'menu_type' => 'main',
+      'expand_all_items' => FALSE,
+      'max_depth' => 10,
+    ]);
+
+    $this->assertSame($urls, array_map(fn (array $link) => $link['url']->toString(), $tree));
+
+    foreach ($tree as $link) {
+      $this->assertFalse($link['url']->isRouted());
+      $this->assertSame($link['id'] === '/fi/active', $link['is_currentPage']);
+      $this->assertSame(str_starts_with($link['id'], 'https:'), $link['external']);
+    }
+  }
+
+  /**
+   * Tests that the front page link still uses the front page route.
+   */
+  public function testFrontPage() : void {
+    $requestStack = new RequestStack([Request::create('http://localhost/test')]);
+
+    $url = Url::fromRoute('<front>')->toString();
+    $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
+      $this->container->get(InternalDomainResolver::class),
+      $requestStack,
+    );
+    $tree = $externalMenuTreeBuilder->build([
+      (object) ['id' => 'front', 'name' => 'Front', 'url' => $url],
+    ], [
+      'level' => 0,
+      'menu_type' => 'main',
+      'expand_all_items' => FALSE,
+      'max_depth' => 10,
+    ]);
+
+    $this->assertSame('<front>', $tree[0]['url']->getRouteName());
+    $this->assertSame($url, $tree[0]['url']->toString());
   }
 
 }
