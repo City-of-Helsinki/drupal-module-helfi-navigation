@@ -141,6 +141,48 @@ class ExternalMenuTreeBuilderTest extends MenuTreeBuilderTestBase {
   }
 
   /**
+   * Tests that local paths are rendered as is, without matching a route.
+   *
+   * @covers ::build
+   * @covers ::createLink
+   * @covers ::createUrl
+   */
+  public function testLocalPaths() : void {
+    $requestStack = new RequestStack([Request::create('http://localhost/fi/active?page=1')]);
+
+    $urls = [
+      // An existing route.
+      '/user/login',
+      '/fi/active',
+      'https://www.hel.fi/fi/external',
+    ];
+    $items = array_map(fn (string $url) => (object) [
+      'id' => $url,
+      'name' => $url,
+      'url' => $url,
+    ], $urls);
+
+    $externalMenuTreeBuilder = new ExternalMenuTreeBuilder(
+      $this->container->get('helfi_api_base.internal_domain_resolver'),
+      $requestStack,
+    );
+    $tree = $externalMenuTreeBuilder->build($items, [
+      'level' => 0,
+      'menu_type' => 'main',
+      'expand_all_items' => FALSE,
+      'max_depth' => 10,
+    ]);
+
+    $this->assertSame($urls, array_map(fn (array $link) => $link['url']->toString(), $tree));
+
+    foreach ($tree as $link) {
+      $this->assertFalse($link['url']->isRouted());
+      $this->assertSame($link['id'] === '/fi/active', $link['is_currentPage']);
+      $this->assertSame(str_starts_with($link['id'], 'https:'), $link['external']);
+    }
+  }
+
+  /**
    * Tests that the front page link still uses the front page route.
    *
    * @covers ::build

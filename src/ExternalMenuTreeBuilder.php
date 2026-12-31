@@ -228,7 +228,8 @@ final class ExternalMenuTreeBuilder implements ExternalMenuTreeBuilderInterface 
       return Url::fromRoute('<front>');
     }
 
-    return UrlHelper::parse($url);
+    // The API returns ready-made paths, so skip the expensive route match.
+    return UrlHelper::parse($url, FALSE);
   }
 
 }
